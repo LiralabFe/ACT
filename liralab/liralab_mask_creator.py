@@ -14,7 +14,7 @@ def sort_by_final_number(file_list):
 # Load del modello
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # for Unetpp: ./segmentation_models/unetplusplus_imagenet_jugular.pth
-seg = Segmentator("./segmentation_models/hardsmeg/hardnet68.pth", "HarDMSEG")
+seg = Segmentator("./segmentation_models/hardsmeg/HarD-MSEG-best_v2.pth", "HarDMSEG")
 
 # Imposta la scheda di acquisizione (ad esempio, ID 0 per webcam o ID specifico per scheda di acquisizione)
 # video_source = 0

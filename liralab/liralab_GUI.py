@@ -7,6 +7,7 @@ di elaborazione; caricamento e inferenza vengono eseguiti in background.
 
 import tkinter as tk
 from datetime import datetime
+from pathlib import Path
 from queue import Empty, Queue
 from threading import Lock, Thread
 from tkinter import scrolledtext, ttk
@@ -103,7 +104,7 @@ class LiralabGUIControl:
             self.cap.release()
             self.cap = None
 
-        self.cap = cv2.VideoCapture("VideoAorta.mp4")
+        self.cap = cv2.VideoCapture(0)
         self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
         self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
         
@@ -479,11 +480,12 @@ class LiralabGUI(tk.Tk):
         self._image = None
         self._photo = None
 
-        self.columnconfigure(0, weight=1)
+        # Due colonne uguali: immagine a sinistra, spazio libero a destra.
+        self.columnconfigure((0, 1), weight=1, uniform="content")
         self.rowconfigure(1, weight=1)
 
         controls = ttk.Frame(self, padding=12)
-        controls.grid(row=0, column=0, sticky="ew")
+        controls.grid(row=0, column=0, columnspan=2, sticky="ew")
         self._mode_buttons = {}
         modes = (("AORTA", "GRID - Phantom"), ("GRID_HUMAN", "GRID - Human"),
                  ("JUGULAR", "JUGULAR"), ("HUMAN", "Imitation Learning"))
@@ -504,12 +506,22 @@ class LiralabGUI(tk.Tk):
         image_frame.grid(row=1, column=0, sticky="nsew", padx=12, pady=(0, 12))
         image_frame.columnconfigure(0, weight=1)
         image_frame.rowconfigure(0, weight=1)
-        self.canvas = tk.Canvas(image_frame, background="#20252b", highlightthickness=0)
+        self.canvas = tk.Canvas(image_frame, width=1, background="#20252b", highlightthickness=0)
         self.canvas.grid(row=0, column=0, sticky="nsew")
         self.canvas.bind("<Configure>", self._render_image)
 
+        details_frame = ttk.Frame(self)
+        details_frame.grid(row=1, column=1, sticky="s", padx=12, pady=(0, 12))
+        ttk.Label(details_frame, text="More details on").pack(pady=(0, 8))
+        qr_path = Path(__file__).resolve().parent.parent / "liralab_QR.png"
+        with Image.open(qr_path) as qr_image:
+            qr_preview = qr_image.convert("RGB")
+            qr_preview.thumbnail((300, 300), Image.Resampling.NEAREST)
+        self._qr_photo = ImageTk.PhotoImage(qr_preview)
+        ttk.Label(details_frame, image=self._qr_photo).pack()
+
         log_frame = ttk.LabelFrame(self, text="LOG", padding=8)
-        log_frame.grid(row=2, column=0, sticky="ew", padx=12, pady=(0, 12))
+        log_frame.grid(row=2, column=0, columnspan=2, sticky="ew", padx=12, pady=(0, 12))
         self.log_text = scrolledtext.ScrolledText(log_frame, height=7, state="disabled", wrap="word")
         self.log_text.pack(fill="both", expand=True)
         # La scrollbar Tk nativa può mantenere bordi di sistema chiari.
